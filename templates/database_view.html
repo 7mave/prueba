@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('databases') }}">Bases de datos</a> / <b>{{ d.name }}</b>{% endblock %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('database_csv', db_id=d.id) }}">Exportar CSV</a>
+  <button class="btn" data-modal="add-col">+ Columna</button>
+  <button class="btn primary" data-modal="add-row">+ Fila</button>
+  <div class="dropdown"><button class="btn ghost" data-dropdown>⋯</button>
+    <div class="dropdown-menu"><a href="{{ url_for('database_delete', db_id=d.id) }}" onclick="return confirm('¿Eliminar la base de datos?')">Eliminar base de datos</a></div></div>
+{% endblock %}
+{% block content %}
+<h1 class="page-title">▦ {{ d.name }}</h1>
+<p class="subtle">{{ d.description }}</p>
+
+<div class="row" style="margin:18px 0 12px">
+  <a class="btn sm {% if view == 'table' %}primary{% endif %}" href="?view=table">Tabla</a>
+  <a class="btn sm {% if view == 'gallery' %}primary{% endif %}" href="?view=gallery">Galería</a>
+  <span class="spacer"></span>
+  <form class="row" method="get">
+    <input type="hidden" name="view" value="{{ view }}">
+    <input class="input" name="filter" value="{{ flt }}" placeholder="Filtrar…" style="width:200px;padding:5px 10px">
+  </form>
+  <span class="subtle small">{{ rows|length }} filas</span>
+</div>
+
+{% if view == 'gallery' %}
+<div class="grid cols-3 gallery">
+  {% for r in rows %}
+  <div class="card">
+    <div style="font-weight:600;margin-bottom:10px">{{ r.data[cols[0].name] if cols else '' }}</div>
+    {% for c in cols[1:] %}<div class="row" style="justify-content:space-between;padding:3px 0"><span class="k">{{ c.name }}</span><span class="small">{{ r.data.get(c.name, '') }}</span></div>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="table-wrap">
+<table class="tbl">
+  <thead><tr>
+    {% for c in cols %}
+    <th><a href="?sort={{ c.name|urlencode }}&dir={{ 'asc' if sort == c.name and dir == 'desc' else 'desc' }}">{{ c.name }}{% if sort == c.name %} {{ '↓' if dir == 'desc' else '↑' }}{% endif %}</a><span class="type">{{ c.type }}</span>
+      <a class="x" href="{{ url_for('database_del_column', db_id=d.id, idx=loop.index0) }}" title="Eliminar columna">✕</a></th>
+    {% endfor %}
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    {% for c in cols %}
+      {% set v = r.data.get(c.name, '') %}
+      {% if c.type == 'select' %}
+        <td><select class="cell" data-row="{{ r.id }}" data-col="{{ c.name }}">
+          <option value=""></option>
+          {% for o in c.options %}<option {% if o == v %}selected{% endif %}>{{ o }}</option>{% endfor %}
+        </select></td>
+      {% elif c.type == 'checkbox' %}
+        <td style="text-align:center"><input type="checkbox" data-row="{{ r.id }}" data-col="{{ c.name }}" {% if v %}checked{% endif %} style="accent-color:#000"></td>
+      {% elif c.type == 'date' %}
+        <td><input type="date" class="cell" data-row="{{ r.id }}" data-col="{{ c.name }}" value="{{ v }}"></td>
+      {% elif c.type == 'formula' %}
+        <td class="formula" title="= {{ c.expr }}"><div class="cell">{{ v }}</div></td>
+      {% elif c.type == 'url' %}
+        <td><div class="cell"><a href="{{ v }}" target="_blank" style="text-decoration:underline">{{ v }}</a></div></td>
+      {% else %}
+        <td><div class="cell" contenteditable="true" data-row="{{ r.id }}" data-col="{{ c.name }}" data-type="{{ c.type }}">{{ v }}</div></td>
+      {% endif %}
+    {% endfor %}
+    <td class="actions"><button class="btn ghost sm" onclick="deleteRow({{ r.id }}, this)">✕</button></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="{{ cols|length + 1 }}"><div class="cell subtle">Sin filas. Pulsa «+ Fila».</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<div class="modal-bg" id="add-row">
+  <div class="modal">
+    <div class="modal-head">Nueva fila <button class="btn ghost sm" data-close>✕</button></div>
+    <form class="modal-body" method="post" action="{{ url_for('database_add_row', db_id=d.id) }}">
+      {% for c in cols if c.type != 'formula' %}
+        <label class="lbl">{{ c.name }}</label>
+        {% if c.type == 'select' %}<select class="input" name="{{ c.name }}"><option></option>{% for o in c.options %}<option>{{ o }}</option>{% endfor %}</select>
+        {% elif c.type == 'checkbox' %}<input type="checkbox" name="{{ c.name }}" style="accent-color:#000">
+        {% elif c.type == 'date' %}<input class="input" type="date" name="{{ c.name }}">
+        {% elif c.type == 'number' %}<input class="input" type="number" step="any" name="{{ c.name }}">
+        {% else %}<input class="input" name="{{ c.name }}">{% endif %}
+      {% endfor %}
+      <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn primary">Añadir</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-col">
+  <div class="modal">
+    <div class="modal-head">Nueva columna <button class="btn ghost sm" data-close>✕</button></div>
+    <form class="modal-body" method="post" action="{{ url_for('database_add_column', db_id=d.id) }}">
+      <label class="lbl">Nombre</label><input class="input" name="name" required>
+      <label class="lbl">Tipo</label>
+      <select class="input" name="type" onchange="document.getElementById('opt-sel').style.display=this.value=='select'?'block':'none';document.getElementById('opt-formula').style.display=this.value=='formula'?'block':'none'">
+        {% for t in types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+      <div id="opt-sel" style="display:none"><label class="lbl">Opciones (separadas por comas)</label><input class="input" name="options" placeholder="Alta, Media, Baja"></div>
+      <div id="opt-formula" style="display:none"><label class="lbl">Fórmula (usa nombres de columnas)</label><input class="input" name="expr" placeholder="Horas * Tarifa" style="font-family:var(--mono)">
+        <p class="subtle small">Ejemplos: <code>Horas * Tarifa</code>, <code>round(Total * 1.21, 2)</code>, <code>"Sí" if Facturado else "No"</code></p></div>
+      <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn primary">Añadir columna</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Nexo{% endblock %} · Nexo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='black'/><text x='16' y='22' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>N</text></svg>">
+</head>
+<body>
+{% if me %}
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="logo">N</span> Nexo</a>
+
+    <a class="user-chip" href="{{ url_for('profile') }}">
+      <span class="avatar">{% if me.avatar %}<img src="{{ me.avatar }}" alt="">{% else %}{{ me.username[:2] }}{% endif %}</span>
+      <span><div class="name">{{ me.username }}</div><div class="role">{{ me.role }}</div></span>
+    </a>
+
+    <button class="search-btn" data-open-palette><span>🔍 Buscar</span><kbd>Ctrl K</kbd></button>
+
+    <div class="nav-section">
+      <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="ico">🏠</span><span class="lbl">Inicio</span></a>
+      <a class="nav-link {% if request.endpoint == 'pages_list' %}active{% endif %}" href="{{ url_for('pages_list') }}"><span class="ico">📚</span><span class="lbl">Todas las páginas</span></a>
+      <a class="nav-link {% if request.endpoint and request.endpoint.startswith('database') %}active{% endif %}" href="{{ url_for('databases') }}"><span class="ico">🗂️</span><span class="lbl">Bases de datos</span></a>
+      <a class="nav-link {% if request.endpoint and request.endpoint.startswith('project') %}active{% endif %}" href="{{ url_for('projects') }}"><span class="ico">📋</span><span class="lbl">Proyectos</span></a>
+      <a class="nav-link {% if request.endpoint == 'files' %}active{% endif %}" href="{{ url_for('files') }}"><span class="ico">📎</span><span class="lbl">Archivos</span></a>
+    </div>
+
+    {% if nav_favs %}
+    <div class="nav-section">
+      <div class="nav-title">Favoritos</div>
+      {% for p in nav_favs %}
+      <a class="nav-link" href="{{ url_for('page_view', page_id=p.id) }}"><span class="ico">{{ p.icon }}</span><span class="lbl">{{ p.title }}</span></a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="nav-section">
+      <div class="nav-title">Páginas <a href="{{ url_for('page_new') }}" title="Nueva página">+</a></div>
+      {% for p in nav_tree %}
+        <a class="nav-link {% if page is defined and page and page.id == p.id %}active{% endif %}" href="{{ url_for('page_view', page_id=p.id) }}"><span class="ico">{{ p.icon }}</span><span class="lbl">{{ p.title }}</span></a>
+        {% for c in nav_children.get(p.id, []) %}
+        <a class="nav-link nav-child" href="{{ url_for('page_view', page_id=c.id) }}"><span class="ico">{{ c.icon }}</span><span class="lbl">{{ c.title }}</span></a>
+        {% endfor %}
+      {% else %}
+        <div class="nav-link subtle">Sin páginas</div>
+      {% endfor %}
+    </div>
+
+    {% if nav_dbs %}
+    <div class="nav-section">
+      <div class="nav-title">Bases de datos</div>
+      {% for d in nav_dbs %}<a class="nav-link" href="{{ url_for('database_view', db_id=d.id) }}"><span class="ico">▦</span><span class="lbl">{{ d.name }}</span></a>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if nav_projects %}
+    <div class="nav-section">
+      <div class="nav-title">Proyectos</div>
+      {% for p in nav_projects %}<a class="nav-link" href="{{ url_for('project_view', project_id=p.id) }}"><span class="ico">◧</span><span class="lbl">{{ p.name }}</span></a>{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="sidebar-foot">
+      {% if is_admin %}<a class="nav-link" href="{{ url_for('admin') }}"><span class="ico">🛡️</span><span class="lbl">Administración</span></a>{% endif %}
+      <a class="nav-link" href="{{ url_for('trash') }}"><span class="ico">🗑️</span><span class="lbl">Papelera</span></a>
+      <a class="nav-link" href="{{ url_for('profile') }}"><span class="ico">⚙️</span><span class="lbl">Ajustes</span></a>
+      <a class="nav-link" href="{{ url_for('logout') }}"><span class="ico">↩</span><span class="lbl">Cerrar sesión</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="warn-banner">LABORATORIO DE SEGURIDAD · aplicación intencionadamente vulnerable · solo uso local</div>
+    <div class="topbar">
+      <div class="crumbs">{% block crumbs %}<b>Nexo</b>{% endblock %}</div>
+      <div class="row">{% block actions %}{% endblock %}</div>
+    </div>
+    <div class="content {% block content_class %}{% endblock %}">
+      {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+<div class="modal-bg" id="palette">
+  <div class="modal palette">
+    <input placeholder="Busca páginas o escribe un comando…" autocomplete="off">
+    <div class="results"></div>
+    <div class="hint">↑ ↓ para navegar · Enter para abrir · Esc para cerrar</div>
+  </div>
+</div>
+{% else %}
+  {% block auth %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

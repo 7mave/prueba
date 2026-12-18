@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('projects') }}">Proyectos</a> / <b>{{ p.name }}</b>{% endblock %}
+{% block actions %}
+  <a class="btn sm {% if view == 'board' %}primary{% endif %}" href="?view=board">Tablero</a>
+  <a class="btn sm {% if view == 'list' %}primary{% endif %}" href="?view=list">Lista</a>
+  <button class="btn primary" data-modal="new-task">+ Tarea</button>
+  <div class="dropdown"><button class="btn ghost" data-dropdown>⋯</button>
+    <div class="dropdown-menu"><a href="{{ url_for('project_delete', project_id=p.id) }}" onclick="return confirm('¿Eliminar el proyecto y sus tareas?')">Eliminar proyecto</a></div></div>
+{% endblock %}
+{% block content %}
+{% set total = tasks|length %}
+{% set done = tasks|selectattr('status', 'equalto', 'done')|list|length %}
+<h1 class="page-title">◧ {{ p.name }}</h1>
+<p class="subtle">{{ p.description }}</p>
+<div class="row" style="margin:14px 0 24px;max-width:420px">
+  <div class="progress" style="flex:1"><div style="width:{{ (done / total * 100) if total else 0 }}%"></div></div>
+  <span class="small subtle">{{ done }}/{{ total }} completadas</span>
+</div>
+
+{% macro task_meta(t) %}
+  <span class="tag pri-{{ t.priority }}">{{ t.priority }}</span>
+  {% if t.due_date %}<span class="due {% if t.due_date < today and t.status != 'done' %}late{% endif %}">📅 {{ t.due_date }}</span>{% endif %}
+  {% if t.assignee %}<span class="avatar" style="width:22px;height:22px;font-size:10px;margin-left:auto" title="{{ t.assignee }}">{{ t.assignee[:2] }}</span>{% endif %}
+{% endmacro %}
+
+{% if view == 'list' %}
+<div class="table-wrap">
+<table class="tbl">
+  <thead><tr><th>Tarea</th><th>Estado</th><th>Prioridad</th><th>Entrega</th><th>Responsable</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+  <tr>
+    <td><div class="cell"><b style="font-weight:500">{{ t.title }}</b>{% if t.description %}<div class="subtle small">{{ t.description }}</div>{% endif %}</div></td>
+    <td><div class="cell"><span class="tag {% if t.status == 'done' %}dark{% elif t.status == 'doing' %}mid{% endif %}">{{ dict(columns)[t.status] }}</span></div></td>
+    <td><div class="cell"><span class="tag pri-{{ t.priority }}">{{ t.priority }}</span></div></td>
+    <td><div class="cell small">{{ t.due_date or '—' }}</div></td>
+    <td><div class="cell small">{{ t.assignee or '—' }}</div></td>
+    <td class="actions"><button class="btn ghost sm" onclick="deleteTask({{ t.id }}, this)">✕</button></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="board">
+  {% for key, label in columns %}
+  {% set col_tasks = tasks|selectattr('status', 'equalto', key)|list %}
+  <div class="col" data-status="{{ key }}">
+    <div class="col-head"><span>{% if key == 'done' %}●{% elif key == 'doing' %}◐{% else %}○{% endif %} {{ label }}</span><span class="count">{{ col_tasks|length }}</span></div>
+    <div class="col-body">
+      {% for t in col_tasks %}
+      <div class="task {% if t.status == 'done' %}done{% endif %}" draggable="true" data-id="{{ t.id }}">
+        <div class="row" style="align-items:flex-start"><div class="tt" style="flex:1">{{ t.title }}</div>
+          <button class="btn ghost sm" style="padding:0 4px" onclick="deleteTask({{ t.id }}, this)">✕</button></div>
+        {% if t.description %}<div class="subtle small" style="margin:-4px 0 8px">{{ t.description }}</div>{% endif %}
+        <div class="tm">{{ task_meta(t) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="modal-bg" id="new-task">
+  <div class="modal">
+    <div class="modal-head">Nueva tarea <button class="btn ghost sm" data-close>✕</button></div>
+    <form class="modal-body" method="post" action="{{ url_for('task_new', project_id=p.id) }}">
+      <label class="lbl">Título</label><input class="input" name="title" required>
+      <label class="lbl">Descripción</label><textarea class="input" name="description" rows="2"></textarea>
+      <div class="grid cols-2">
+        <div><label class="lbl">Estado</label><select class="input" name="status">{% for k, l in columns %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+        <div><label class="lbl">Prioridad</label><select class="input" name="priority"><option>alta</option><option selected>media</option><option>baja</option></select></div>
+        <div><label class="lbl">Entrega</label><input class="input" type="date" name="due_date"></div>
+        <div><label class="lbl">Responsable</label><select class="input" name="assignee"><option value="">—</option>{% for u in users %}<option>{{ u.username }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn primary">Crear tarea</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

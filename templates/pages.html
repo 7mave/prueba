@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Páginas{% endblock %}
+{% block crumbs %}<b>Todas las páginas</b>{% endblock %}
+{% block actions %}<a class="btn primary" href="{{ url_for('page_new') }}">+ Nueva página</a>{% endblock %}
+{% block content %}
+<h1 class="page-title">Páginas</h1>
+<p class="subtle">{{ pages|length }} páginas en tu espacio.</p>
+<div class="list" style="margin-top:20px">
+  {% for p in pages %}
+  <a class="list-item" href="{{ url_for('page_view', page_id=p.id) }}">
+    <span style="font-size:20px">{{ p.icon }}</span>
+    <span style="flex:1"><b style="font-weight:500">{{ p.title }}</b>
+      <div class="subtle small">{{ (p.content or '')[:110] }}</div></span>
+    {% if p.is_favorite %}<span class="tag">★ favorito</span>{% endif %}
+    {% if p.is_public %}<span class="tag dark">público</span>{% endif %}
+    <span class="subtle small">{{ p.updated_at[:10] }}</span>
+  </a>
+  {% else %}<div class="empty">No hay páginas.</div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Editar · {{ page.title }}{% endblock %}
+{% block crumbs %}<a href="{{ url_for('page_view', page_id=page.id) }}">{{ page.icon }} {{ page.title }}</a> / <b>Editar</b>{% endblock %}
+{% block actions %}
+  <span class="save-state" id="save-state">Autoguardado activado</span>
+  <button class="btn ghost" id="toggle-preview" type="button">Vista previa</button>
+  <a class="btn" href="{{ url_for('page_view', page_id=page.id) }}">Ver</a>
+  <button class="btn primary" form="editor-form">Guardar y cerrar</button>
+{% endblock %}
+{% block content %}
+<form id="editor-form" method="post" action="{{ url_for('page_edit', page_id=page.id) }}">
+  <div class="row" style="align-items:flex-end;margin-bottom:16px">
+    <input class="icon-input" name="icon" value="{{ page.icon }}" maxlength="4" title="Icono (emoji)">
+    <input class="title-input" name="title" value="{{ page.title }}" placeholder="Sin título" style="flex:1">
+  </div>
+  <div class="editor-wrap">
+    <div class="editor-pane">
+      <div class="toolbar">
+        <button type="button" data-md="h1" title="Título 1">H1</button>
+        <button type="button" data-md="h2" title="Título 2">H2</button>
+        <button type="button" data-md="h3" title="Título 3">H3</button>
+        <span class="sep"></span>
+        <button type="button" data-md="b" title="Negrita"><b>B</b></button>
+        <button type="button" data-md="i" title="Cursiva"><i>I</i></button>
+        <button type="button" data-md="s" title="Tachado"><s>S</s></button>
+        <button type="button" data-md="code" title="Código">&lt;/&gt;</button>
+        <span class="sep"></span>
+        <button type="button" data-md="ul" title="Lista">•</button>
+        <button type="button" data-md="ol" title="Lista numerada">1.</button>
+        <button type="button" data-md="todo" title="Tarea">☐</button>
+        <button type="button" data-md="quote" title="Cita">❝</button>
+        <button type="button" data-md="block" title="Bloque de código">{ }</button>
+        <button type="button" data-md="link" title="Enlace">🔗</button>
+        <button type="button" data-md="hr" title="Separador">—</button>
+      </div>
+      <textarea class="md" id="md" name="content" placeholder="Escribe con Markdown…  # Título, **negrita**, - [ ] tarea">{{ page.content }}</textarea>
+    </div>
+    <div class="preview-pane"><div class="doc" id="preview"></div></div>
+  </div>
+  <div class="subtle small" style="margin-top:8px" id="counter"></div>
+</form>
+{% endblock %}

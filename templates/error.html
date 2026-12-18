@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div style="text-align:center;padding:80px 20px">
+  <div style="font-size:96px;font-weight:800;letter-spacing:-.05em;line-height:1">{{ code }}</div>
+  <p class="subtle" style="font-size:16px">{% if raw %}{{ msg|safe }}{% else %}{{ msg }}{% endif %}</p>
+  <a class="btn primary" href="/">Volver al inicio</a>
+</div>
+{% endblock %}
+{% block auth %}
+<div style="text-align:center;padding:80px 20px">
+  <div style="font-size:96px;font-weight:800;letter-spacing:-.05em;line-height:1">{{ code }}</div>
+  <p class="subtle" style="font-size:16px">{% if raw %}{{ msg|safe }}{% else %}{{ msg }}{% endif %}</p>
+  <a class="btn primary" href="/">Volver al inicio</a>
+</div>
+{% endblock %}

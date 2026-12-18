@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content_class %}narrow{% endblock %}
+{% block crumbs %}<a href="{{ url_for('pages_list') }}">Páginas</a> / <b>{{ page.icon }} {{ page.title }}</b>{% endblock %}
+{% block actions %}
+  <a class="btn ghost" href="{{ url_for('page_favorite', page_id=page.id) }}">{% if page.is_favorite %}★{% else %}☆{% endif %}</a>
+  <a class="btn" href="{{ url_for('page_share', page_id=page.id) }}">Compartir</a>
+  <a class="btn primary" href="{{ url_for('page_edit', page_id=page.id) }}">Editar</a>
+  <div class="dropdown">
+    <button class="btn ghost" data-dropdown>⋯</button>
+    <div class="dropdown-menu">
+      <a href="{{ url_for('page_new', parent_id=page.id) }}">+ Subpágina</a>
+      <a href="{{ url_for('page_export', page_id=page.id) }}" target="_blank">Exportar como HTML</a>
+      <a href="{{ url_for('page_export', page_id=page.id, format='md') }}">Descargar Markdown</a>
+      {% if page.share_token %}<a href="{{ url_for('shared', token=page.share_token) }}" target="_blank">Abrir enlace público</a>{% endif %}
+      <hr>
+      <a href="{{ url_for('page_delete', page_id=page.id) }}">Mover a la papelera</a>
+    </div>
+  </div>
+{% endblock %}
+{% block content %}
+<div class="page-icon">{{ page.icon }}</div>
+<h1 class="page-title">{{ page.title }}</h1>
+<div class="meta">
+  <span>✎ {{ page.author }}</span>
+  <span>Actualizada {{ page.updated_at[:16] }}</span>
+  <span>{{ words }} palabras · {{ (words / 200)|round(0, 'ceil')|int }} min de lectura</span>
+  {% if page.is_public %}<span class="tag dark">Público</span>{% endif %}
+</div>
+
+<article class="doc">{{ page.content|md|safe }}</article>
+
+{% if children %}
+<div class="section-title">Subpáginas</div>
+<div class="list">
+  {% for c in children %}<a class="list-item" href="{{ url_for('page_view', page_id=c.id) }}"><span>{{ c.icon }}</span> {{ c.title }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title" id="comentarios">Comentarios ({{ comments|length }})</div>
+{% for c in comments %}
+<div class="comment">
+  <span class="avatar">{{ c.username[:2] }}</span>
+  <div class="body"><div class="who">{{ c.username }} <span class="subtle small" style="font-weight:400">· {{ c.created_at[:16] }}</span></div>
+    <div>{{ c.body|safe }}</div></div>
+</div>
+{% endfor %}
+<form method="post" action="{{ url_for('page_comment', page_id=page.id) }}" class="row" style="margin-top:14px">
+  <input class="input" name="body" placeholder="Añade un comentario…" style="flex:1">
+  <button class="btn primary">Comentar</button>
+</form>
+{% endblock %}

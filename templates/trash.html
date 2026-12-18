@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Papelera{% endblock %}
+{% block crumbs %}<b>Papelera</b>{% endblock %}
+{% block content %}
+<h1 class="page-title">Papelera</h1>
+<p class="subtle">Las páginas eliminadas se guardan aquí hasta que las borres definitivamente.</p>
+<div class="list" style="margin-top:20px">
+  {% for p in pages %}
+  <div class="list-item">
+    <span style="font-size:20px">{{ p.icon }}</span>
+    <span style="flex:1">{{ p.title }}</span>
+    <a class="btn sm" href="{{ url_for('trash_restore', page_id=p.id) }}">Restaurar</a>
+    <a class="btn sm danger" href="{{ url_for('trash_purge', page_id=p.id) }}" onclick="return confirm('¿Eliminar para siempre?')">Eliminar</a>
+  </div>
+  {% else %}<div class="empty">La papelera está vacía.</div>{% endfor %}
+</div>
+{% endblock %}

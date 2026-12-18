@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Bases de datos{% endblock %}
+{% block crumbs %}<b>Bases de datos</b>{% endblock %}
+{% block actions %}<button class="btn primary" data-modal="new-db">+ Nueva base de datos</button>{% endblock %}
+{% block content %}
+<h1 class="page-title">Bases de datos</h1>
+<p class="subtle">Tablas flexibles con columnas de texto, número, selección, fecha, casilla, URL y fórmulas.</p>
+<div class="grid cols-3" style="margin-top:22px">
+  {% for d in dbs %}
+  <a class="card page-card" href="{{ url_for('database_view', db_id=d.id) }}">
+    <div class="ico">▦</div>
+    <div class="t">{{ d.name }}</div>
+    <div class="subtle small">{{ d.description or 'Sin descripción' }}</div>
+    <div style="margin-top:10px"><span class="tag">{{ d.nrows }} filas</span></div>
+  </a>
+  {% else %}<div class="empty" style="grid-column:1/-1">Aún no hay bases de datos.</div>{% endfor %}
+</div>
+
+<div class="modal-bg" id="new-db">
+  <div class="modal">
+    <div class="modal-head">Nueva base de datos <button class="btn ghost sm" data-close>✕</button></div>
+    <form class="modal-body" method="post" action="{{ url_for('database_new') }}">
+      <label class="lbl">Nombre</label><input class="input" name="name" placeholder="Inventario, CRM, Lecturas…" required>
+      <label class="lbl">Descripción</label><input class="input" name="description">
+      <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn primary">Crear</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Buscar{% endblock %}
+{% block crumbs %}<b>Búsqueda</b>{% endblock %}
+{% block content %}
+<form class="row" method="get">
+  <input class="input" name="q" value="{{ q }}" placeholder="Buscar en páginas y tareas…" style="flex:1;font-size:16px;padding:11px 14px" autofocus>
+  <button class="btn primary">Buscar</button>
+</form>
+{% if q %}
+  <p class="subtle" style="margin-top:18px">Resultados para «{{ q|safe }}»: {{ results|length + tasks|length }}</p>
+  {% if error %}<div class="alert err">Error SQL: {{ error }}</div>{% endif %}
+  <div class="section-title">Páginas</div>
+  <div class="list">
+    {% for r in results %}
+    <a class="list-item" href="{{ url_for('page_view', page_id=r.id) }}">
+      <span style="font-size:20px">{{ r.icon }}</span>
+      <span style="flex:1"><b style="font-weight:500">{{ r.title }}</b><div class="subtle small">{{ r.snippet }}</div></span>
+    </a>
+    {% else %}<div class="list-item subtle">Sin coincidencias en páginas.</div>{% endfor %}
+  </div>
+  <div class="section-title">Tareas</div>
+  <div class="list">
+    {% for t in tasks %}
+    <a class="list-item" href="{{ url_for('project_view', project_id=t.project_id) }}">
+      <span class="tag pri-{{ t.priority }}">{{ t.priority }}</span><span style="flex:1">{{ t.title }}</span><span class="subtle small">{{ t.project }}</span>
+    </a>
+    {% else %}<div class="list-item subtle">Sin coincidencias en tareas.</div>{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

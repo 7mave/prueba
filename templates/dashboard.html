@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block crumbs %}<b>Inicio</b>{% endblock %}
+{% block actions %}
+  <a class="btn" href="{{ url_for('page_new') }}">+ Página</a>
+  <button class="btn primary" data-modal="quick-modal">+ Crear</button>
+{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ greeting }}, {{ me.username }}</h1>
+<p class="subtle">Esto es lo que está pasando en tu espacio de trabajo.</p>
+
+<div class="grid cols-4" style="margin-top:24px">
+  <a class="card stat dark" href="{{ url_for('pages_list') }}"><div class="lbl2">Páginas</div><div class="num">{{ stats.pages }}</div></a>
+  <a class="card stat" href="{{ url_for('databases') }}"><div class="lbl2">Bases de datos</div><div class="num">{{ stats.dbs }}</div></a>
+  <a class="card stat" href="{{ url_for('projects') }}"><div class="lbl2">Proyectos</div><div class="num">{{ stats.projects }}</div></a>
+  <div class="card stat"><div class="lbl2">Tareas abiertas</div><div class="num">{{ stats.open_tasks }}</div></div>
+</div>
+
+<div class="section-title">Editadas recientemente</div>
+{% if recent %}
+<div class="grid cols-3">
+  {% for p in recent %}
+  <a class="card page-card" href="{{ url_for('page_view', page_id=p.id) }}">
+    <div class="ico">{{ p.icon }}</div>
+    <div class="t">{{ p.title }}</div>
+    <div class="subtle small">{{ p.updated_at[:16] }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}<div class="empty">Aún no tienes páginas. <a href="{{ url_for('page_new') }}"><b>Crea la primera</b></a>.</div>{% endif %}
+
+<div class="grid cols-2" style="margin-top:8px">
+  <div>
+    <div class="section-title">Próximas entregas</div>
+    <div class="list">
+      {% for t in upcoming %}
+      <a class="list-item" href="{{ url_for('project_view', project_id=t.project_id) }}">
+        <span class="tag pri-{{ t.priority }}">{{ t.priority }}</span>
+        <span style="flex:1">{{ t.title }}<div class="subtle small">{{ t.project }}</div></span>
+        <span class="small due {% if t.due_date < today %}late{% endif %}">{{ t.due_date }}</span>
+      </a>
+      {% else %}<div class="list-item subtle">Nada pendiente con fecha. 🎉</div>{% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="section-title">Actividad</div>
+    <div class="list">
+      {% for a in activity %}
+      <div class="list-item"><span class="subtle small" style="width:110px">{{ a.created_at[5:16] }}</span><span>{{ a.action }}</span></div>
+      {% else %}<div class="list-item subtle">Sin actividad todavía.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="quick-modal">
+  <div class="modal">
+    <div class="modal-head">Crear <button class="btn ghost sm" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="grid cols-3">
+        <a class="card page-card" href="{{ url_for('page_new') }}"><div class="ico">📄</div><div class="t">Página</div><div class="subtle small">Notas y documentos</div></a>
+        <a class="card page-card" href="{{ url_for('databases') }}"><div class="ico">▦</div><div class="t">Base de datos</div><div class="subtle small">Tablas y vistas</div></a>
+        <a class="card page-card" href="{{ url_for('projects') }}"><div class="ico">◧</div><div class="t">Proyecto</div><div class="subtle small">Tablero Kanban</div></a>
+      </div>
+      <label class="lbl" style="margin-top:20px">Importar una página desde una URL</label>
+      <form class="row" method="post" action="{{ url_for('import_url') }}">
+        <input class="input" name="url" placeholder="https://ejemplo.com/notas.md" style="flex:1">
+        <button class="btn primary">Importar</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

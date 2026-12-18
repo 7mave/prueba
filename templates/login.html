@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block auth %}
+<div class="auth">
+  <div class="auth-art">
+    <div class="brand" style="padding:0"><span class="logo">N</span> Nexo</div>
+    <div>
+      <h2>Tu mente,<br>organizada en<br>un solo lugar.</h2>
+      <p>Notas, documentos, bases de datos y proyectos conectados entre sí. Escribe, planifica y colabora sin cambiar de herramienta.</p>
+      <div class="feature-list">
+        <div><span>📝</span> Páginas con Markdown y autoguardado</div>
+        <div><span>▦</span> Bases de datos con fórmulas y vistas</div>
+        <div><span>◧</span> Tableros Kanban para tus proyectos</div>
+        <div><span>⌘</span> Búsqueda instantánea con Ctrl + K</div>
+      </div>
+    </div>
+    <div class="subtle small">© 2026 Nexo · Laboratorio de seguridad</div>
+  </div>
+  <div class="auth-form">
+    <form method="post" action="{{ url_for('login') }}">
+      <h1>Bienvenido de nuevo</h1>
+      <p class="subtle" style="margin-top:0">Inicia sesión para continuar en tu espacio.</p>
+      {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <label class="lbl">Usuario</label>
+      <input class="input" name="username" autofocus autocomplete="username">
+      <label class="lbl">Contraseña</label>
+      <input class="input" type="password" name="password" autocomplete="current-password">
+      <button class="btn primary">Iniciar sesión</button>
+      <p class="subtle small" style="text-align:center;margin-top:18px">¿No tienes cuenta? <a href="{{ url_for('register') }}" style="color:#000;font-weight:600">Regístrate</a></p>
+      <div class="demo">Cuenta de prueba: <code>alicia</code> / <code>password1</code></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

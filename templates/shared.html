@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · Compartido con Nexo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="topbar"><div class="crumbs"><span class="logo" style="background:#000;color:#fff;border-radius:5px;padding:0 6px;font-weight:800">N</span> <b>Nexo</b> · página compartida por {{ page.author }}</div>
+    <a class="btn primary" href="{{ url_for('register') }}">Prueba Nexo gratis</a></div>
+  <div class="content narrow">
+    <div class="page-icon">{{ page.icon }}</div>
+    <h1 class="page-title">{{ page.title }}</h1>
+    <div class="meta"><span>{{ page.author }}</span><span>{{ page.updated_at[:16] }}</span></div>
+    <article class="doc">{{ page.content|md|safe }}</article>
+  </div>
+</body>
+</html>

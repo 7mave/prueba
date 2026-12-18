@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block auth %}
+<div class="auth">
+  <div class="auth-art">
+    <div class="brand" style="padding:0"><span class="logo">N</span> Nexo</div>
+    <div>
+      <h2>Empieza en<br>blanco. Termina<br>con todo claro.</h2>
+      <p>Crea tu espacio de trabajo en segundos. Te preparamos una primera página para que empieces a escribir.</p>
+    </div>
+    <div class="subtle small">© 2026 Nexo</div>
+  </div>
+  <div class="auth-form">
+    <form method="post">
+      <h1>Crear cuenta</h1>
+      <p class="subtle" style="margin-top:0">Gratis. Sin tarjeta.</p>
+      {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+      <label class="lbl">Usuario</label>
+      <input class="input" name="username" required>
+      <label class="lbl">Correo electrónico</label>
+      <input class="input" type="email" name="email">
+      <label class="lbl">Contraseña</label>
+      <input class="input" type="password" name="password" required>
+      <input type="hidden" name="role" value="user">
+      <button class="btn primary">Crear cuenta</button>
+      <p class="subtle small" style="text-align:center;margin-top:18px">¿Ya tienes cuenta? <a href="{{ url_for('login') }}" style="color:#000;font-weight:600">Inicia sesión</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Archivos{% endblock %}
+{% block crumbs %}<b>Archivos</b>{% endblock %}
+{% block content %}
+<h1 class="page-title">Archivos</h1>
+<p class="subtle">Sube documentos, imágenes y adjuntos para enlazarlos desde tus páginas.</p>
+
+<form method="post" enctype="multipart/form-data" class="card row" style="margin:22px 0;border-style:dashed">
+  <span style="font-size:24px">⇪</span>
+  <input type="file" name="file" class="input" style="flex:1;border:none">
+  <button class="btn primary">Subir</button>
+</form>
+
+<div class="list">
+  {% for f in files %}
+  <div class="list-item">
+    <span style="font-size:18px">📎</span>
+    <span style="flex:1"><b style="font-weight:500">{{ f.filename }}</b><div class="subtle small">{{ (f.size / 1024)|round(1) }} KB · {{ f.created_at[:16] }}</div></span>
+    <a class="btn sm ghost" href="/uploads/{{ f.filename }}" target="_blank">Abrir</a>
+    <a class="btn sm" href="{{ url_for('file_download', name=f.filename) }}">Descargar</a>
+  </div>
+  {% else %}<div class="empty">No has subido archivos.</div>{% endfor %}
+</div>
+<p class="subtle small" style="margin-top:14px">Consejo: enlaza un archivo en una página con <code>[nombre](/uploads/archivo.pdf)</code>.</p>
+{% endblock %}
