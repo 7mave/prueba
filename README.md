@@ -48,3 +48,4 @@ La base de datos `nexo.db` (SQLite) se crea sola con datos de ejemplo. Para rein
 Los puntos vulnerables están marcados en el código con comentarios `# VULN:`.
 "# prueba" 
 "# prueba" 
+"# prueba" 
